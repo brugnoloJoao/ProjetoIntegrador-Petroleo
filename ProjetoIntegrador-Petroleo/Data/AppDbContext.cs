@@ -53,6 +53,13 @@ namespace ProjetoIntegrador_Petroleo.Data
 
             builder.Entity<Leitura>()
                 .HasIndex(l => new { l.ParametroId, l.DataHora });
+
+            builder.Entity<Parametro>().Property(p => p.LimitesAtivos).HasDefaultValue(true);
+            builder.Entity<Leitura>().Property(l => l.OrigemChave).HasMaxLength(64);
+            builder.Entity<Leitura>().Property(l => l.OrigemDispositivo).HasMaxLength(200);
+            builder.Entity<Leitura>().HasIndex(l => l.OrigemChave).IsUnique()
+                .HasFilter("[OrigemChave] IS NOT NULL");
+            builder.Entity<Leitura>().HasIndex(l => new { l.OrigemDispositivo, l.DataHora });
         }
     }
 }

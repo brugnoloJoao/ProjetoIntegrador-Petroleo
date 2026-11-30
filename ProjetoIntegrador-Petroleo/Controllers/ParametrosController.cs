@@ -46,7 +46,7 @@ public class ParametrosController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(
-        [Bind("AtivoId,Nome,Unidade,LimiteAtencao,LimiteCritico")] Parametro parametro, int? voltarAtivo)
+        [Bind("AtivoId,Nome,Unidade,LimiteAtencao,LimiteCritico,LimitesAtivos")] Parametro parametro, int? voltarAtivo)
     {
         await ValidarAsync(parametro);
 
@@ -86,7 +86,7 @@ public class ParametrosController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(
-        int? id, [Bind("Id,AtivoId,Nome,Unidade,LimiteAtencao,LimiteCritico")] Parametro parametro, int? voltarAtivo)
+        int? id, [Bind("Id,AtivoId,Nome,Unidade,LimiteAtencao,LimiteCritico,LimitesAtivos")] Parametro parametro, int? voltarAtivo)
     {
         if (id != parametro.Id)
         {
@@ -189,9 +189,18 @@ public class ParametrosController : Controller
                 ModelState.AddModelError(nameof(parametro.Unidade), "Escolha uma unidade que combine com o parâmetro.");
         }
 
+        if (!parametro.LimitesAtivos)
+        {
+            ModelState.Remove(nameof(parametro.LimiteAtencao));
+            ModelState.Remove(nameof(parametro.LimiteCritico));
+            if (!double.IsFinite(parametro.LimiteAtencao)) parametro.LimiteAtencao = 0;
+            if (!double.IsFinite(parametro.LimiteCritico)) parametro.LimiteCritico = 0;
+        }
+
         var limitesInformados = ModelState.GetFieldValidationState(nameof(parametro.LimiteAtencao)) != ModelValidationState.Invalid
             && ModelState.GetFieldValidationState(nameof(parametro.LimiteCritico)) != ModelValidationState.Invalid;
-        if (limitesInformados && parametro.LimiteCritico <= parametro.LimiteAtencao)
+        if (parametro.LimitesAtivos && limitesInformados && (!double.IsFinite(parametro.LimiteAtencao)
+            || !double.IsFinite(parametro.LimiteCritico) || parametro.LimiteCritico <= parametro.LimiteAtencao))
             ModelState.AddModelError(nameof(parametro.LimiteCritico), "O limite crítico precisa ser maior que o de atenção.");
     }
 

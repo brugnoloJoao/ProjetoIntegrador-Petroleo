@@ -6,26 +6,37 @@ using ProjetoIntegrador_Petroleo.Services;
 
 namespace ProjetoIntegrador_Petroleo.Controllers;
 
-[Authorize(Roles = "Engenheiro,Gestor")]
-public class SimuladorController(SimuladorEstado estado, IHubContext<DashboardHub> hub) : Controller
+[Authorize]
+public class SimuladorController(SimuladorEstado estado, EstadoNuvem nuvem, IHubContext<DashboardHub> hub) : Controller
 {
+    [HttpGet]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public IActionResult Estado()
+    {
+        var atual = nuvem.Atual;
+        var desatualizada = atual.UltimaLeitura is null || DateTime.UtcNow - atual.UltimaLeitura > TimeSpan.FromSeconds(20);
+        return Json(new { simulacao = estado.Ativo, atual.Situacao, atual.UltimaConsulta, atual.UltimaLeitura, desatualizada });
+    }
+
     // Só liga: usado pelo aviso "forçar falha" da tela 3D.
     [HttpPost, ValidateAntiForgeryToken]
+    [Authorize(Roles = "Engenheiro,Gestor")]
     public async Task<IActionResult> Ativar()
     {
-        estado.Ativo = true;
+        await estado.AlterarAsync(true, HttpContext.RequestAborted);
         await hub.Clients.All.SendAsync("EstadoSimuladorAlterado", new { ativo = true });
         return Ok(new { ativo = true });
     }
 
     [HttpPost, ValidateAntiForgeryToken]
+    [Authorize(Roles = "Engenheiro,Gestor")]
     public async Task<IActionResult> Alternar(string? returnUrl)
     {
-        estado.Ativo = !estado.Ativo;
+        await estado.AlterarAsync(null, HttpContext.RequestAborted);
         await hub.Clients.All.SendAsync("EstadoSimuladorAlterado", new { ativo = estado.Ativo });
         TempData["Sucesso"] = estado.Ativo
             ? "Leituras simuladas ativadas."
-            : "Leituras simuladas pausadas.";
+            : "Simulação desligada. Consultando as leituras da bancada na nuvem a cada 5 segundos.";
 
         return Url.IsLocalUrl(returnUrl)
             ? LocalRedirect(returnUrl!)

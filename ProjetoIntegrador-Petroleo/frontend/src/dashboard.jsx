@@ -16,6 +16,9 @@ function useDashboard() {
   const parameterRef = useRef('');
   const [history, setHistory] = useState(null);
   const connection = useRef(null);
+  const simulacaoRef = useRef(true);
+  const pedidoRef = useRef(0);
+  const [parameters, setParameters] = useState(null);
   const serverConfig = window.petroSyncDashboard ?? {};
   const config = {
     autenticado: serverConfig.autenticado !== false,
@@ -24,7 +27,7 @@ function useDashboard() {
     historyUrl: serverConfig.historyUrl || serverConfig.HistoryUrl || '/Home/Historico',
     exportUrl: serverConfig.exportUrl || serverConfig.ExportUrl || '',
     hubUrl: serverConfig.hubUrl || serverConfig.HubUrl || '/hubs/dashboard',
-    parameters: serverConfig.parameters || serverConfig.Parameters || [],
+    parameters: parameters ?? serverConfig.parameters ?? serverConfig.Parameters ?? [],
   };
   if (!Array.isArray(config.parameters)) config.parameters = [];
 
@@ -36,36 +39,59 @@ function useDashboard() {
   };
 
   const loadHistory = async (id) => {
-    if (!id) { setHistory(null); return; }
+    const pedido = ++pedidoRef.current;
+    if (!id) { parameterRef.current = ''; setParameterId(''); setHistory(null); setUpdatedAt('—:—:—'); return; }
     parameterRef.current = String(id);
     setParameterId(String(id));
     try {
       const response = await fetch(`${config.historyUrl}?parametroId=${encodeURIComponent(id)}`);
       if (response.ok) {
         const dados = await response.json();
-        if (parameterRef.current === String(id)) setHistory({ ...dados, id: String(id) });
+        if (pedido === pedidoRef.current && parameterRef.current === String(id)) {
+          setHistory({ ...dados, id: String(id) });
+          setUpdatedAt(dados.ultimaLeitura ? new Date(dados.ultimaLeitura).toLocaleString('pt-BR') : '—:—:—');
+        }
       }
-    } catch { setHistory(null); }
+    } catch { if (pedido === pedidoRef.current) setHistory(null); }
   };
 
   useEffect(() => {
     if (!config.autenticado) return undefined; // tela de apresentação: não consulta nada
-    if (config.parameters.length) loadHistory(config.parameters[0].value);
-    refreshMetrics();
+    let terminou = false;
+    let atualizacao;
+    const trocarFonte = async () => {
+      ++pedidoRef.current;
+      setHistory(null);
+      setUpdatedAt('—:—:—');
+      try {
+        const resposta = await fetch('/Home/ParametrosDaOrigem', { cache: 'no-store' });
+        if (!resposta.ok) return;
+        const dados = await resposta.json();
+        if (terminou) return;
+        simulacaoRef.current = dados.simulacao;
+        setParameters(dados.parametros);
+        const escolhido = dados.parametros.find(p => String(p.value) === parameterRef.current) ?? dados.parametros[0];
+        loadHistory(escolhido?.value ?? '');
+        refreshMetrics();
+      } catch { /* A próxima consulta de estado tenta novamente. */ }
+    };
+    trocarFonte();
     const timer = window.setInterval(refreshMetrics, 15000);
     const hub = new signalR.HubConnectionBuilder().withUrl(config.hubUrl).withAutomaticReconnect().build();
     connection.current = hub;
     hub.on('NovasLeituras', (readings) => {
-      const point = readings.find((reading) => String(reading.parametroId) === parameterRef.current);
-      if (point) setHistory((current) => current ? ({ ...current, pontos: [...current.pontos, { t: new Date(point.dataHora).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' }), v: point.valor }].slice(-60) }) : current);
-      setUpdatedAt(new Date().toLocaleTimeString('pt-BR'));
-      refreshMetrics();
+      if (!readings.some(r => r.simulada === simulacaoRef.current)) return;
+      // Reconsulta em lote: inclui todas as medições importadas e mantém a ordem cronológica.
+      clearTimeout(atualizacao);
+      atualizacao = setTimeout(() => { loadHistory(parameterRef.current); refreshMetrics(); }, 150);
     });
+    hub.on('EstadoSimuladorAlterado', trocarFonte);
+    window.addEventListener('petrosync:fonte-alterada', trocarFonte);
     hub.onreconnecting(() => setStatus('Reconectando'));
-    hub.onreconnected(() => { setStatus('Conectado'); refreshMetrics(); });
+    hub.onreconnected(() => { setStatus('Conectado'); trocarFonte(); });
     hub.onclose(() => setStatus('Desconectado'));
     hub.start().then(() => setStatus('Conectado')).catch(() => setStatus('Desconectado'));
-    return () => { window.clearInterval(timer); hub.stop(); };
+    return () => { terminou = true; ++pedidoRef.current; clearTimeout(atualizacao); window.clearInterval(timer); window.removeEventListener('petrosync:fonte-alterada', trocarFonte); hub.stop(); };
   }, []);
 
   return { metrics, status, updatedAt, parameterId, history, loadHistory, config };

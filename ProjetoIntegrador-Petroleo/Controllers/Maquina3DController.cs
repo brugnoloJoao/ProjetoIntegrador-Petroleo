@@ -91,6 +91,7 @@ public sealed class Maquina3DController : Controller
     {
         var simulacaoAtiva = _simulador.Ativo;
         var ativos = await _db.Ativos.AsNoTracking()
+            .Where(a => a.Tipo != "Bancada de testes")
             .Include(a => a.Parametros)
             .OrderBy(a => a.Nome)
             .ToListAsync();
@@ -157,8 +158,9 @@ public sealed class Maquina3DController : Controller
                         simulada,
                         nome = parametro.Nome,
                         unidade = parametro.Unidade,
-                        limiteAtencao = parametro.LimiteAtencao,
-                        limiteCritico = parametro.LimiteCritico,
+                        limiteAtencao = parametro.LimitesAtivos ? (double?)parametro.LimiteAtencao : null,
+                        limiteCritico = parametro.LimitesAtivos ? (double?)parametro.LimiteCritico : null,
+                        limitesAtivos = parametro.LimitesAtivos,
                         ativo = selecionado.Nome,
                         tagAtivo = selecionado.Tag
                     });

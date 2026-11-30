@@ -438,7 +438,8 @@ public class OrdemServicoController : Controller
     // A OS aberta por um alerta conserta o parâmetro dele; sem alerta, conserta a máquina toda.
     private async Task<int> CorrigirDefeitosAsync(OrdemServico os)
     {
-        var abertos = _db.Alertas.Where(a => a.Status != StatusAlerta.Normalizado);
+        // A OS só conserta automaticamente defeitos simulados. Um sensor real precisa normalizar.
+        var abertos = _db.Alertas.Where(a => a.Simulada && a.Status != StatusAlerta.Normalizado);
         if (os.AlertaId is { } alertaId)
         {
             var parametroId = await _db.Alertas.Where(a => a.Id == alertaId)

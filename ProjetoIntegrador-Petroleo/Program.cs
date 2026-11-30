@@ -47,6 +47,11 @@ builder.Services.ConfigureApplicationCookie(o =>
 
 builder.Services.AddSingleton<SimuladorEstado>();
 builder.Services.AddSingleton<Maquina3DControleEstado>();
+builder.Services.Configure<FirestoreOpcoes>(builder.Configuration.GetSection("Firestore"));
+builder.Services.AddSingleton<IFonteFirestore, FonteFirestore>();
+builder.Services.AddSingleton<EstadoNuvem>();
+builder.Services.AddScoped<ColetorFirestore>();
+builder.Services.AddScoped<ProcessadorLeituras>();
 builder.Services.AddScoped<PlanejamentoManutencao>();
 builder.Services.AddScoped<RegistroOcorrencias>();
 builder.Services.AddHostedService<SimuladorLeituras>();
@@ -101,6 +106,9 @@ using (var scope = app.Services.CreateAsyncScope())
 
     await IdentitySeed.ExecutarAsync(scope.ServiceProvider);
     await DemoDataSeed.ExecutarAsync(scope.ServiceProvider);
+    var firestore = builder.Configuration.GetSection("Firestore").Get<FirestoreOpcoes>() ?? new();
+    if (firestore.Ativo)
+        await CadastroBancada.GarantirAsync(db, firestore, CancellationToken.None);
 }
 
 

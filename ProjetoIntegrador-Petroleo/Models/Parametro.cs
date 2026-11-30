@@ -20,6 +20,9 @@ namespace ProjetoIntegrador_Petroleo.Models
         [Required(ErrorMessage = "Informe o limite crítico.")]
         public double LimiteCritico { get; set; }
 
+        // Sensores de bancada podem ser acompanhados antes de configurar limites.
+        public bool LimitesAtivos { get; set; } = true;
+
         public List<Leitura> Leituras { get; set; } = new();
     }
 }

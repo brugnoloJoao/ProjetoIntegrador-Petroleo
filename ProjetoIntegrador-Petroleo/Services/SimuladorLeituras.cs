@@ -1,4 +1,4 @@
-﻿
+
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using ProjetoIntegrador_Petroleo.Hubs;
@@ -48,25 +48,42 @@ public class SimuladorLeituras : BackgroundService
         // Aguarda a aplicação terminar de inicializar.
         await Task.Delay(TimeSpan.FromSeconds(5), ct);
 
-        using var timer = new PeriodicTimer(intervalo);
-
-        do
+        while (!ct.IsCancellationRequested)
         {
+            await _estado.Trava.WaitAsync(ct);
+            var ciclo = System.Diagnostics.Stopwatch.StartNew();
+            var falhou = false;
             try
             {
                 if (_estado.Ativo)
                     await GerarCicloAsync(ct);
+                else
+                {
+                    using var scope = _scopeFactory.CreateScope();
+                    using var prazo = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                    prazo.CancelAfter(TimeSpan.FromSeconds(15));
+                    await scope.ServiceProvider.GetRequiredService<ColetorFirestore>().ConsultarAsync(prazo.Token);
+                }
             }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested)
-            {
-                break;
-            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { break; }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Erro no simulador de leituras");
+                falhou = true;
+                _logger.LogError(ex, "Erro na coleta de leituras");
+                if (!_estado.Ativo)
+                {
+                    using var scope = _scopeFactory.CreateScope();
+                    scope.ServiceProvider.GetRequiredService<EstadoNuvem>()
+                        .Atualizar("Falha na conexão ou nos dados da nuvem");
+                }
             }
+            finally { _estado.Trava.Release(); }
+
+            var espera = _estado.Ativo ? intervalo : TimeSpan.FromSeconds(
+                Math.Max(1, _config.GetValue<int>("Firestore:IntervaloSegundos", 5)));
+            if (!falhou) espera = TimeSpan.FromMilliseconds(Math.Max(0, (espera - ciclo.Elapsed).TotalMilliseconds));
+            await _estado.AguardarAsync(espera, ct);
         }
-        while (await timer.WaitForNextTickAsync(ct));
     }
 
     // ---------- Ciclo de geração ----------
@@ -76,10 +93,12 @@ public class SimuladorLeituras : BackgroundService
 
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var agora = DateTime.UtcNow;
+        var processador = scope.ServiceProvider.GetRequiredService<ProcessadorLeituras>();
+        var bancada = (_config.GetSection("Firestore").Get<FirestoreOpcoes>() ?? new()).TagAtivo;
 
         var parametros = await db.Parametros
             .Include(p => p.Ativo)
-            .Where(p => p.Ativo!.Status == StatusAtivo.Operando)
+            .Where(p => p.Ativo!.Status == StatusAtivo.Operando && p.Ativo.Tag != bancada)
             .ToListAsync(ct);
 
         // Cada máquina tem sua própria velocidade e falha simulada.
@@ -102,31 +121,8 @@ public class SimuladorLeituras : BackgroundService
         {
             var valor = GerarValor(p, controlesPorAtivo[p.AtivoId], emAberto.GetValueOrDefault(p.Id));
 
-            await VerificarAnomaliaAsync(db, p, valor, agora, ct);
-
-            db.Leituras.Add(new Leitura
-            {
-                ParametroId = p.Id,
-                Valor = valor,
-                DataHora = agora,
-                Simulada = true
-            });
-
-            await AvaliarAlertaAsync(db, p, valor, agora, ct);
-
-            novas.Add(new
-            {
-                parametroId = p.Id,
-                valor,
-                dataHora = agora,
-                simulada = true,
-                nome = p.Nome,
-                unidade = p.Unidade,
-                limiteAtencao = p.LimiteAtencao,
-                limiteCritico = p.LimiteCritico,
-                ativo = p.Ativo!.Nome,
-                tagAtivo = p.Ativo.Tag
-            });
+            await processador.RegistrarAsync(p, valor, agora, true, ct);
+            novas.Add(ProcessadorLeituras.Mensagem(p, valor, agora, true));
         }
 
         await db.SaveChangesAsync(ct);
@@ -195,108 +191,4 @@ public class SimuladorLeituras : BackgroundService
             * Math.Cos(2.0 * Math.PI * u2);
     }
 
-    // ---------- Alertas (RF4, UC02) ----------
-    private static async Task AvaliarAlertaAsync(
-        AppDbContext db,
-        Parametro p,
-        double valor,
-        DateTime agora,
-        CancellationToken ct)
-    {
-        Severidade? sev =
-            valor >= p.LimiteCritico ? Severidade.Critico :
-            valor >= p.LimiteAtencao ? Severidade.Atencao :
-            (Severidade?)null;
-
-        var aberto = await db.Alertas
-            .FirstOrDefaultAsync(
-                a => a.ParametroId == p.Id
-                && a.Status != StatusAlerta.Normalizado,
-                ct);
-
-        // Valor normal não encerra alerta: quem encerra é a ordem de serviço concluída.
-        if (sev == null)
-            return;
-
-        var limite = sev == Severidade.Critico
-            ? p.LimiteCritico
-            : p.LimiteAtencao;
-
-        if (aberto == null)
-        {
-            db.Alertas.Add(new Alerta
-            {
-                ParametroId = p.Id,
-                Severidade = sev.Value,
-                Status = StatusAlerta.Ativo,
-                ValorMedido = valor,
-                LimiteViolado = limite,
-                DataHora = agora,
-                Simulada = true
-            });
-        }
-        else if (sev == Severidade.Critico
-            && aberto.Severidade == Severidade.Atencao)
-        {
-            // Escalou de atenção para crítico.
-            aberto.Severidade = Severidade.Critico;
-            aberto.ValorMedido = valor;
-            aberto.LimiteViolado = limite;
-        }
-    }
-
-    // ---------- Anomalias (HU5) ----------
-    private static async Task VerificarAnomaliaAsync(
-        AppDbContext db,
-        Parametro p,
-        double valor,
-        DateTime agora,
-        CancellationToken ct)
-    {
-        var ultimos = await db.Leituras
-            .Where(l => l.ParametroId == p.Id)
-            .OrderByDescending(l => l.DataHora)
-            .Take(30)
-            .Select(l => l.Valor)
-            .ToListAsync(ct);
-
-        // Histórico insuficiente.
-        if (ultimos.Count < 20)
-            return;
-
-        var media = ultimos.Average();
-
-        var desvio = Math.Sqrt(
-            ultimos.Average(v => Math.Pow(v - media, 2)));
-
-        if (desvio < 0.0001)
-            return;
-
-        var z = Math.Abs(valor - media) / desvio;
-
-        // Só registra desvios acima de 3 desvios-padrão.
-        if (z < 3)
-            return;
-
-        // No máximo uma anomalia por parâmetro a cada 5 minutos.
-        var recente = await db.Anomalias
-            .AnyAsync(
-                a => a.ParametroId == p.Id
-                && a.DataHora > agora.AddMinutes(-5),
-                ct);
-
-        if (recente)
-            return;
-
-        db.Anomalias.Add(new Anomalia
-        {
-            ParametroId = p.Id,
-            ValorMedido = valor,
-            Score = Math.Round(z, 2),
-            DataHora = agora,
-            Simulada = true,
-            Descricao = $"Valor {valor:F1} {p.Unidade} fora do padrão recente " +
-                        $"(média {media:F1}, {z:F1} desvios-padrão)."
-        });
-    }
 }

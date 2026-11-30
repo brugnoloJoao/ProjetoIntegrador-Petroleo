@@ -11,5 +11,8 @@
         public DateTime DataHora { get; set; }
 
         public bool Simulada { get; set; }
+
+        public string? OrigemChave { get; set; }
+        public string? OrigemDispositivo { get; set; }
     }
 }

@@ -81,8 +81,8 @@
                                 </td>
                                 <td class="fw-semibold">@item.Nome</td>
                                 <td>@(string.IsNullOrWhiteSpace(item.Unidade) ? "—" : item.Unidade)</td>
-                                <td><span class="badge bg-warning">@item.LimiteAtencao.ToString("0.##") @item.Unidade</span></td>
-                                <td><span class="badge bg-danger">@item.LimiteCritico.ToString("0.##") @item.Unidade</span></td>
+                                <td><span class="badge bg-warning">@(item.LimitesAtivos ? item.LimiteAtencao.ToString("0.##") + " " + item.Unidade : "Não configurado")</span></td>
+                                <td><span class="badge bg-danger">@(item.LimitesAtivos ? item.LimiteCritico.ToString("0.##") + " " + item.Unidade : "Não configurado")</span></td>
                                 <td class="text-end text-nowrap">
                                     @if (podeGerenciar)
                                     {

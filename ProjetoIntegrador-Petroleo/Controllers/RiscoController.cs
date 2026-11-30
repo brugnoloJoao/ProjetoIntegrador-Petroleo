@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProjetoIntegrador_Petroleo.Data;
@@ -52,7 +52,7 @@ public class RiscoController : Controller
 
             // Proximidade do limite: maior razão (média da última hora / limite de atenção)
             double razao = 0;
-            foreach (var p in parametros.Where(p => p.AtivoId == a.Id && p.LimiteAtencao > 0))
+            foreach (var p in parametros.Where(p => p.AtivoId == a.Id && p.LimitesAtivos && p.LimiteAtencao > 0))
             {
                 var m = medias.FirstOrDefault(x => x.ParametroId == p.Id);
                 if (m != null) razao = Math.Max(razao, m.Media / p.LimiteAtencao);

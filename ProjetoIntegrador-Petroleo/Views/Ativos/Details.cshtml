@@ -76,8 +76,8 @@
                         <tr>
                             <td class="fw-semibold">@parametro.Nome</td>
                             <td>@(string.IsNullOrWhiteSpace(parametro.Unidade) ? "—" : parametro.Unidade)</td>
-                            <td><span class="badge bg-warning">@parametro.LimiteAtencao.ToString("0.##") @parametro.Unidade</span></td>
-                            <td><span class="badge bg-danger">@parametro.LimiteCritico.ToString("0.##") @parametro.Unidade</span></td>
+                            <td><span class="badge bg-warning">@(parametro.LimitesAtivos ? parametro.LimiteAtencao.ToString("0.##") + " " + parametro.Unidade : "Não configurado")</span></td>
+                            <td><span class="badge bg-danger">@(parametro.LimitesAtivos ? parametro.LimiteCritico.ToString("0.##") + " " + parametro.Unidade : "Não configurado")</span></td>
                             <td class="text-end"><a asp-controller="Parametros" asp-action="Edit" asp-route-id="@parametro.Id" asp-route-voltarAtivo="@Model.Id" class="btn btn-sm btn-outline-primary">Editar</a></td>
                         </tr>
                     }

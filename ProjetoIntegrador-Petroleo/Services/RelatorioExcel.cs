@@ -47,7 +47,8 @@ public static class RelatorioExcel
              new("Limite de atenção", 19, "#,##0.##"), new("Limite crítico", 17, "#,##0.##")],
             dados.Parametros.Select(p => new XLCellValue[]
             {
-                Texto(p.Ativo?.Nome), Texto(p.Ativo?.Tag), Texto(p.Nome), Texto(p.Unidade), p.LimiteAtencao, p.LimiteCritico
+                Texto(p.Ativo?.Nome), Texto(p.Ativo?.Tag), Texto(p.Nome), Texto(p.Unidade), p.LimitesAtivos ? p.LimiteAtencao : (XLCellValue)"Não configurado",
+                p.LimitesAtivos ? p.LimiteCritico : (XLCellValue)"Não configurado"
             }));
 
         Aba(livro, "Alertas", "Alertas registrados", subtitulo,

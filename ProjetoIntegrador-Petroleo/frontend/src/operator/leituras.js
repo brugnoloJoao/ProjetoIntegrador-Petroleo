@@ -8,6 +8,7 @@ export function encontrarLeitura(leituras, termos) {
 }
 
 export function situacaoDaLeitura(leitura) {
+  if (leitura.limitesAtivos === false || leitura.limiteCritico == null) return 'normal';
   if (leitura.valor >= leitura.limiteCritico) return 'critico';
   if (leitura.valor >= leitura.limiteAtencao) return 'alerta';
   return 'normal';

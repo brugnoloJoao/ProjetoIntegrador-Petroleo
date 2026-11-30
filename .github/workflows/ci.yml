@@ -27,3 +27,6 @@ jobs:
       - name: Compilar projeto
         working-directory: ./ProjetoIntegrador-Petroleo
         run: dotnet build --configuration Release --no-restore
+
+      - name: Verificar importação e regras de monitoramento
+        run: dotnet test PetroSync.Tests/PetroSync.Tests.csproj --configuration Release --nologo

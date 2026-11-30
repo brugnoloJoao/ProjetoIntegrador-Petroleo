@@ -68,7 +68,7 @@ export default function Maquina3D({
   // Mantém a mesma falha enquanto o valor só oscila em torno do limite.
   const falhaRef = useRef(null);
   const leituraEmFalha = leituras.find((leitura) => leitura.parametroId === falhaRef.current
-      && leitura.valor >= leitura.limiteCritico * 0.98)
+      && leitura.limiteCritico != null && leitura.valor >= leitura.limiteCritico * 0.98)
     ?? leituras.find((leitura) => situacaoDaLeitura(leitura) === 'critico');
   falhaRef.current = leituraEmFalha?.parametroId ?? null;
   const pinoEmFalha = leituraEmFalha
@@ -477,7 +477,7 @@ export default function Maquina3D({
                   <em className="op-reading-state">{situacaoDaLeitura(leitura) === 'critico' ? '⛔ Crítico' : '⚠ Atenção'}</em>
                 )}
                 <strong><NumeroAnimado valor={leitura.valor} doZero={false} /> <small>{leitura.unidade}</small></strong>
-                <small>Atenção {leitura.limiteAtencao.toLocaleString('pt-BR')} · Crítico {leitura.limiteCritico.toLocaleString('pt-BR')}</small>
+                <small>{leitura.limiteCritico == null ? 'Limites não configurados' : <>Atenção {leitura.limiteAtencao.toLocaleString('pt-BR')} · Crítico {leitura.limiteCritico.toLocaleString('pt-BR')}</>}</small>
               </div>
             ))}
           </div>

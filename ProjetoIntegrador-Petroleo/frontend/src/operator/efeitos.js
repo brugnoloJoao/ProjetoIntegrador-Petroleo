@@ -44,6 +44,7 @@ function desenharTextura(anel) {
 
 // Atenção e crítico, com uma folga para a reação não ligar e desligar perto do limite.
 function nivelDa(leitura, anterior) {
+  if (leitura.limitesAtivos === false || leitura.limiteCritico == null) return null;
   const { valor, limiteAtencao, limiteCritico } = leitura;
   if (valor >= limiteCritico || (anterior === 'critico' && valor >= limiteCritico * 0.97)) return 'critico';
   if (valor >= limiteAtencao || (anterior && valor >= limiteAtencao * 0.97)) return 'alerta';

@@ -26,8 +26,8 @@
 
     <dl class="delete-facts">
         <div><dt>Unidade</dt><dd>@Model.Unidade</dd></div>
-        <div><dt>Limite de atenção</dt><dd>@Model.LimiteAtencao.ToString("0.##") @Model.Unidade</dd></div>
-        <div><dt>Limite crítico</dt><dd>@Model.LimiteCritico.ToString("0.##") @Model.Unidade</dd></div>
+        <div><dt>Limite de atenção</dt><dd>@(Model.LimitesAtivos ? Model.LimiteAtencao.ToString("0.##") + " " + Model.Unidade : "Não configurado")</dd></div>
+        <div><dt>Limite crítico</dt><dd>@(Model.LimitesAtivos ? Model.LimiteCritico.ToString("0.##") + " " + Model.Unidade : "Não configurado")</dd></div>
     </dl>
 
     <div class="delete-warning" role="alert">

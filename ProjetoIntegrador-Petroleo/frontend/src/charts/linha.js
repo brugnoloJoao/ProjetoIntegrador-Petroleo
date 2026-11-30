@@ -17,6 +17,7 @@ const numero = (valor) => valor == null ? '—' : Number(valor).toLocaleString('
 
 // Limite operacional: linha tracejada que também aparece na legenda.
 export function serieLimite(nome, valor, quantidade, cor) {
+  if (valor == null) return null;
   return {
     name: nome,
     type: 'line',
@@ -137,7 +138,7 @@ export function criarGraficoLinha(elemento) {
             handleStyle: { color: '#f5aa32' }, moveHandleStyle: { color: '#715323' },
           },
         ] : [],
-        series,
+        series: series.filter(Boolean),
       } };
       aplicar();
     },

@@ -13,7 +13,8 @@ public static class CatalogoParametros
         ["Pressão"] = ["bar", "mbar", "kPa", "psi"],
         ["Vibração"] = ["mm/s", "m/s²"],
         ["Vazão"] = ["m³/h", "kNm³/h", "L/min", "bbl/d"],
-        ["Nível"] = ["%", "m"]
+        ["Nível"] = ["%", "m"],
+        ["Corrente elétrica"] = ["A"]
     };
 
     public static readonly IReadOnlyList<OpcaoParametro> Opcoes =
@@ -42,7 +43,8 @@ public static class CatalogoParametros
         P("Vazão", "Vazão nos tubos"),
         P("Vazão", "Vazão de gás", "kNm³/h"),
         P("Nível", "Nível"),
-        P("Nível", "Nível de fundo")
+        P("Nível", "Nível de fundo"),
+        P("Corrente elétrica", "Corrente elétrica", "A")
     ];
 
     public static OpcaoParametro? Buscar(string? nome) =>

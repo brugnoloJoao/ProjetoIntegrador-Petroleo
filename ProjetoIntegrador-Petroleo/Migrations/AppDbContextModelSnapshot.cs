@@ -347,6 +347,14 @@ namespace ProjetoIntegrador_Petroleo.Migrations
                     b.Property<DateTime>("DataHora")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("OrigemChave")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("OrigemDispositivo")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<int>("ParametroId")
                         .HasColumnType("int");
 
@@ -357,6 +365,12 @@ namespace ProjetoIntegrador_Petroleo.Migrations
                         .HasColumnType("float");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrigemChave")
+                        .IsUnique()
+                        .HasFilter("[OrigemChave] IS NOT NULL");
+
+                    b.HasIndex("OrigemDispositivo", "DataHora");
 
                     b.HasIndex("ParametroId", "DataHora");
 
@@ -488,6 +502,11 @@ namespace ProjetoIntegrador_Petroleo.Migrations
 
                     b.Property<double>("LimiteCritico")
                         .HasColumnType("float");
+
+                    b.Property<bool>("LimitesAtivos")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
 
                     b.Property<string>("Nome")
                         .IsRequired()

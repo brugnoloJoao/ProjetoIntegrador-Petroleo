@@ -6,6 +6,7 @@ using ProjetoIntegrador_Petroleo.Data;
 using ProjetoIntegrador_Petroleo.Services;
 using ProjetoIntegrador_Petroleo.Models;
 using System.Diagnostics;
+using Microsoft.Extensions.Options;
 
 
 namespace ProjetoIntegrador_Petroleo.Controllers
@@ -15,10 +16,12 @@ namespace ProjetoIntegrador_Petroleo.Controllers
     {
         private readonly AppDbContext _db;
         private readonly SimuladorEstado _simulador;
-        public HomeController(AppDbContext db, SimuladorEstado simulador)
+        private readonly FirestoreOpcoes _firestore;
+        public HomeController(AppDbContext db, SimuladorEstado simulador, IOptions<FirestoreOpcoes> firestore)
         {
             _db = db;
             _simulador = simulador;
+            _firestore = firestore.Value;
         }
 
         [AllowAnonymous]
@@ -31,7 +34,7 @@ namespace ProjetoIntegrador_Petroleo.Controllers
                 return View();
             }
 
-            var lista = await _db.Parametros
+            var lista = await ParametrosDaFonte()
                 .AsNoTracking()
                 .OrderBy(p => p.Ativo!.Nome).ThenBy(p => p.Nome)
                 .Select(p => new { p.Id, Texto = p.Ativo!.Nome + " – " + p.Nome })
@@ -42,6 +45,19 @@ namespace ProjetoIntegrador_Petroleo.Controllers
                 .ToList();
             return View();
         }
+
+        private IQueryable<Parametro> ParametrosDaFonte() => _db.Parametros.Where(p =>
+            _simulador.Ativo ? p.Ativo!.Tag != _firestore.TagAtivo
+                : p.Ativo!.Tag == _firestore.TagAtivo || p.Leituras.Any(l => !l.Simulada));
+
+        [HttpGet]
+        public async Task<IActionResult> ParametrosDaOrigem() => Json(new
+        {
+            simulacao = _simulador.Ativo,
+            parametros = await ParametrosDaFonte().AsNoTracking()
+                .OrderBy(p => p.Ativo!.Nome).ThenBy(p => p.Nome)
+                .Select(p => new { value = p.Id.ToString(), text = p.Ativo!.Nome + " – " + p.Nome }).ToListAsync()
+        });
 
         [HttpGet]
         public async Task<IActionResult> Indicadores()
@@ -64,7 +80,7 @@ namespace ProjetoIntegrador_Petroleo.Controllers
             if (p == null) return NotFound();
 
             var leituras = await _db.Leituras.AsNoTracking()
-                .Where(l => l.ParametroId == parametroId && (_simulador.Ativo || !l.Simulada))
+                .Where(l => l.ParametroId == parametroId && (l.Simulada == _simulador.Ativo))
                 .OrderByDescending(l => l.DataHora)
                 .Take(60)
                 .ToListAsync();
@@ -74,8 +90,9 @@ namespace ProjetoIntegrador_Petroleo.Controllers
             {
                 nome = p.Nome,
                 unidade = p.Unidade,
-                atencao = p.LimiteAtencao,
-                critico = p.LimiteCritico,
+                atencao = p.LimitesAtivos ? (double?)p.LimiteAtencao : null,
+                critico = p.LimitesAtivos ? (double?)p.LimiteCritico : null,
+                ultimaLeitura = leituras.Count == 0 ? (DateTime?)null : DateTime.SpecifyKind(leituras[^1].DataHora, DateTimeKind.Utc),
                 pontos = leituras.Select(l => new { t = l.DataHora.HorarioDeBrasilia("HH:mm:ss"), v = l.Valor })
             });
         }

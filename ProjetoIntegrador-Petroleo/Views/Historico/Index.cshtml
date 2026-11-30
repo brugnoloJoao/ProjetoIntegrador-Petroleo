@@ -1,4 +1,4 @@
-﻿@model ProjetoIntegrador_Petroleo.ViewModels.HistoricoVM
+@model ProjetoIntegrador_Petroleo.ViewModels.HistoricoVM
 @{
     ViewData["Title"] = "Histórico";
     var fusoUsuario = TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo");
@@ -95,8 +95,8 @@ else
                      medias = Model.Medias,
                      minimos = Model.Minimos,
                      maximos = Model.Maximos,
-                     atencao = Model.Parametro.LimiteAtencao,
-                     critico = Model.Parametro.LimiteCritico,
+                     atencao = Model.Parametro.LimitesAtivos ? (double?)Model.Parametro.LimiteAtencao : null,
+                     critico = Model.Parametro.LimitesAtivos ? (double?)Model.Parametro.LimiteCritico : null,
                      unidade = Model.Parametro.Unidade
                  })"></div>
         </div>
@@ -120,11 +120,11 @@ else
                         <td>@TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(l.DataHora, DateTimeKind.Utc), fusoUsuario).ToString("dd/MM/yyyy HH:mm:ss")</td>
                         <td>@l.Valor.ToString("F2") @Model.Parametro.Unidade</td>
                         <td>
-                            @if (l.Valor >= Model.Parametro.LimiteCritico)
+                            @if (Model.Parametro.LimitesAtivos && l.Valor >= Model.Parametro.LimiteCritico)
                             {
                                 <span class="badge bg-danger">⛔ Crítico</span>
                             }
-                            else if (l.Valor >= Model.Parametro.LimiteAtencao)
+                            else if (Model.Parametro.LimitesAtivos && l.Valor >= Model.Parametro.LimiteAtencao)
                             {
 
                                 <span class="badge telemetry-warning">⚠ Atenção</span>

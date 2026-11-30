@@ -43,6 +43,11 @@
             <partial name="_CamposParametro" model="Model" />
 
             <div class="create-field">
+                <label><input type="checkbox" name="LimitesAtivos" value="true" checked="@(Model?.LimitesAtivos ?? true)" /> Emitir alertas por limites</label>
+                <input type="hidden" name="LimitesAtivos" value="false" />
+                <span class="create-field-hint">Na bancada, ative somente depois de definir os limites adequados ao sensor. Desativado, os valores abaixo são ignorados.</span>
+            </div>
+            <div class="create-field">
                 <label asp-for="LimiteAtencao" class="form-label">Limite de atenção</label>
                 <input asp-for="LimiteAtencao" class="form-control" type="number" step="any" />
                 <span asp-validation-for="LimiteAtencao" class="field-validation"></span>
@@ -66,4 +71,18 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const ativar = document.querySelector('input[type="checkbox"][name="LimitesAtivos"]');
+            const atualizar = () => {
+                for (const id of ['LimiteAtencao', 'LimiteCritico']) {
+                    const campo = document.getElementById(id);
+                    if (ativar.checked) $(campo).rules('add', { required: true });
+                    else $(campo).rules('remove', 'required');
+                }
+            };
+            ativar.addEventListener('change', atualizar);
+            atualizar();
+        })();
+    </script>
 }
