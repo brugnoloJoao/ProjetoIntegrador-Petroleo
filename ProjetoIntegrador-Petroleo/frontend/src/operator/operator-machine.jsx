@@ -314,7 +314,7 @@ if (container) {
             </>
           )}
           {dados.ativo && (
-            <a className="op-machine-history" href={`${urls.ocorrencias}?ativoId=${dados.ativo.id}`}>Ocorrências</a>
+            <a className="op-machine-history" href={`${urls.ocorrencias}?ativoId=${dados.ativo.id}`}>Linha do tempo</a>
           )}
           {ativos.length > 0 && (
             <button type="button" className="op-room-button" onClick={entrarNaSala}>Sala de controle</button>

@@ -56,44 +56,57 @@
         }
         else
         {
-            <div class="table-responsive">
-                <table class="ps-cartoes table table-hover align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th scope="col" data-titulo>Ativo</th>
-                            <th scope="col">Parâmetro</th>
-                            <th scope="col">Unidade</th>
-                            <th scope="col">Limite de atenção</th>
-                            <th scope="col">Limite crítico</th>
-                            <th scope="col" class="text-end">Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in parametros)
-                        {
-                            <tr>
-                                <td>
-                                    <div class="fw-semibold">@(item.Ativo?.Nome ?? "Ativo não encontrado")</div>
-                                    @if (!string.IsNullOrWhiteSpace(item.Ativo?.Tag))
+            <div class="parametros-accordion">
+                @foreach (var grupo in parametros.GroupBy(p => p.AtivoId))
+                {
+                    var ativo = grupo.First().Ativo;
+                    var quantidade = grupo.Count();
+                    <details class="parametros-accordion-item" name="parametros-por-ativo">
+                        <summary class="parametros-accordion-heading">
+                            <span class="parametros-accordion-ativo">
+                                <span class="fw-semibold">@(ativo?.Nome ?? "Ativo não encontrado")</span>
+                                @if (!string.IsNullOrWhiteSpace(ativo?.Tag))
+                                {
+                                    <small class="asset-tag">@ativo.Tag</small>
+                                }
+                            </span>
+                            <span class="parametros-accordion-count">@quantidade @(quantidade == 1 ? "parâmetro" : "parâmetros")</span>
+                            <span class="parametros-accordion-chevron" aria-hidden="true">⌄</span>
+                        </summary>
+                        <div class="table-responsive parametros-accordion-content">
+                            <table class="ps-cartoes table table-hover align-middle mb-0">
+                                <caption class="visually-hidden">Parâmetros de @(ativo?.Nome ?? "ativo não encontrado")</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col" data-titulo>Parâmetro</th>
+                                        <th scope="col">Unidade</th>
+                                        <th scope="col">Limite de atenção</th>
+                                        <th scope="col">Limite crítico</th>
+                                        <th scope="col" class="text-end">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in grupo)
                                     {
-                                        <small class="asset-tag">@item.Ativo.Tag</small>
+                                        <tr>
+                                            <td class="fw-semibold">@item.Nome</td>
+                                            <td>@(string.IsNullOrWhiteSpace(item.Unidade) ? "—" : item.Unidade)</td>
+                                            <td><span class="badge bg-warning">@(item.LimitesAtivos ? item.LimiteAtencao.ToString("0.##") + " " + item.Unidade : "Não configurado")</span></td>
+                                            <td><span class="badge bg-danger">@(item.LimitesAtivos ? item.LimiteCritico.ToString("0.##") + " " + item.Unidade : "Não configurado")</span></td>
+                                            <td class="text-end text-nowrap">
+                                                @if (podeGerenciar)
+                                                {
+                                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Editar</a>
+                                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Excluir</a>
+                                                }
+                                            </td>
+                                        </tr>
                                     }
-                                </td>
-                                <td class="fw-semibold">@item.Nome</td>
-                                <td>@(string.IsNullOrWhiteSpace(item.Unidade) ? "—" : item.Unidade)</td>
-                                <td><span class="badge bg-warning">@(item.LimitesAtivos ? item.LimiteAtencao.ToString("0.##") + " " + item.Unidade : "Não configurado")</span></td>
-                                <td><span class="badge bg-danger">@(item.LimitesAtivos ? item.LimiteCritico.ToString("0.##") + " " + item.Unidade : "Não configurado")</span></td>
-                                <td class="text-end text-nowrap">
-                                    @if (podeGerenciar)
-                                    {
-                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Editar</a>
-                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Excluir</a>
-                                    }
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                }
             </div>
         }
     </div>

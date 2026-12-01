@@ -41,7 +41,7 @@
             <div class="create-field">
                 <label asp-for="Tipo" class="form-label">Tipo de equipamento</label>
                 <partial name="_SelectTipo" model='("Tipo", Model?.Tipo)' />
-                <span class="create-field-hint">O tipo define o modelo 3D da máquina.</span>
+                <span class="create-field-hint">O tipo define o modelo 3D da máquina. Ativos do tipo Outro não aparecem em Máquinas 3D nem na Planta 3D.</span>
                 <span asp-validation-for="Tipo" class="field-validation"></span>
             </div>
 

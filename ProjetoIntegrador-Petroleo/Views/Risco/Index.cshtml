@@ -21,7 +21,13 @@ else
                     <th class="text-center">Alertas críticos</th>
                     <th class="text-center">Alertas de atenção</th>
                     <th class="text-center">Anomalias</th>
-                    <th class="text-center">Proximidade do limite</th>
+                    <th class="text-center">
+                        Proximidade do limite
+                        <button type="button" class="btn btn-sm btn-link p-0 align-baseline"
+                                aria-label="Como é calculada a proximidade do limite"
+                                data-bs-toggle="tooltip" data-bs-container="body"
+                                title="Média das leituras da última hora ÷ limite de atenção × 100. É exibido o maior percentual entre os parâmetros do equipamento. 100% significa que a média atingiu o limite; 125% significa que está 25% acima dele. Não representa a chance de falha.">ⓘ</button>
+                    </th>
                     <th></th>
                 </tr>
             </thead>
@@ -56,4 +62,12 @@ else
             </tbody>
         </table>
     </div>
+}
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(element => {
+            bootstrap.Tooltip.getOrCreateInstance(element);
+        });
+    </script>
 }

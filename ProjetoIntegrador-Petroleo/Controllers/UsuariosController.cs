@@ -38,6 +38,38 @@ public class UsuariosController : Controller
         return View(lista);
     }
 
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> AlterarSituacao(string id, bool ativo)
+    {
+        var usuario = await _users.FindByIdAsync(id);
+        if (usuario == null) return NotFound();
+        if (!ativo && usuario.Id == _users.GetUserId(User))
+        {
+            TempData["Erro"] = "Você não pode desativar a própria conta.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var resultado = await DefinirSituacaoAsync(usuario, ativo);
+        if (resultado.Succeeded)
+            TempData["Sucesso"] = ativo ? "Usuário ativado." : "Usuário desativado.";
+        else
+            TempData["Erro"] = string.Join(" ", resultado.Errors.Select(e => e.Description));
+        return RedirectToAction(nameof(Index));
+    }
+
+    private async Task<IdentityResult> DefinirSituacaoAsync(IdentityUser usuario, bool ativo)
+    {
+        var resultado = await _users.SetLockoutEnabledAsync(usuario, true);
+        if (!resultado.Succeeded) return resultado;
+        // Invalida sessões antigas também depois de uma futura reativação.
+        if (!ativo)
+        {
+            resultado = await _users.UpdateSecurityStampAsync(usuario);
+            if (!resultado.Succeeded) return resultado;
+        }
+        return await _users.SetLockoutEndDateAsync(usuario, ativo ? null : DateTimeOffset.MaxValue);
+    }
+
     [HttpGet]
     public IActionResult Create()
     {
@@ -104,8 +136,12 @@ public class UsuariosController : Controller
         }
 
         // Ativar / desativar (usa o bloqueio de conta do Identity)
-        await _users.SetLockoutEnabledAsync(u, true);
-        await _users.SetLockoutEndDateAsync(u, vm.Ativo ? null : DateTimeOffset.MaxValue);
+        var situacao = await DefinirSituacaoAsync(u, vm.Ativo);
+        if (!situacao.Succeeded)
+        {
+            foreach (var erro in situacao.Errors) ModelState.AddModelError("", erro.Description);
+            return View(vm);
+        }
 
         // Nova senha (opcional)
         if (!string.IsNullOrWhiteSpace(vm.NovaSenha))

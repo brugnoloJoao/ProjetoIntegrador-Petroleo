@@ -22,8 +22,11 @@
     </div>
     <div class="detail-heading-actions">
         <a asp-action="Index" class="btn btn-outline-secondary">← Voltar para ativos</a>
-        <a asp-controller="Maquina3D" asp-action="Index" asp-route-ativoId="@Model.Id" class="btn btn-outline-primary">Ver em 3D</a>
-        <a asp-controller="Ocorrencias" asp-action="Index" asp-route-ativoId="@Model.Id" class="btn btn-outline-primary">Ocorrências</a>
+        @if (Model.Tipo != TiposEquipamento.Outro)
+        {
+            <a asp-controller="Maquina3D" asp-action="Index" asp-route-ativoId="@Model.Id" class="btn btn-outline-primary">Ver em 3D</a>
+        }
+        <a asp-controller="Ocorrencias" asp-action="Index" asp-route-ativoId="@Model.Id" class="btn btn-outline-primary">Linha do tempo</a>
         <a asp-controller="Rotinas" asp-action="Index" asp-route-ativoId="@Model.Id" class="btn btn-outline-primary">Rotinas de manutenção</a>
         <a asp-action="Edit" asp-route-id="@Model.Id" asp-route-voltar="detalhes" class="btn btn-primary">Editar ativo</a>
     </div>

@@ -22,13 +22,6 @@
     <div class="alert alert-warning">@TempData["Aviso"]</div>
 }
 
-@if (ViewData["Sugestoes"] is IReadOnlyList<ProjetoIntegrador_Petroleo.ViewModels.SugestaoOrdemVM> sugestoes)
-{
-    <section id="os-sugestoes" class="card detail-section-card os-suggestions" data-url="@Url.Action("Sugestoes")">
-        <partial name="_Sugestoes" model="sugestoes" />
-    </section>
-}
-
 <div id="os-filters-app" class="mb-3" data-status="@filtro" data-statuses="@string.Join(",", Enum.GetNames<StatusOrdem>())"></div>
 
 @if (!Model.Any())
@@ -79,6 +72,19 @@ else
             </tbody>
         </table>
     </div>
+}
+
+@if (ViewData["Sugestoes"] is IReadOnlyList<ProjetoIntegrador_Petroleo.ViewModels.SugestaoOrdemVM> sugestoes)
+{
+    <details class="card os-suggestions os-suggestions-disclosure">
+        <summary class="os-suggestions-toggle">
+            <span>Sugestões de OS</span>
+            <span class="os-suggestions-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <section id="os-sugestoes" class="os-suggestions-content" data-url="@Url.Action("Sugestoes")" aria-label="Ordens de serviço sugeridas">
+            <partial name="_Sugestoes" model="sugestoes" />
+        </section>
+    </details>
 }
 
 @section Scripts {

@@ -4,6 +4,7 @@ using ProjetoIntegrador_Petroleo.Data;
 using ProjetoIntegrador_Petroleo.Hubs;
 using ProjetoIntegrador_Petroleo.Services;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication;
 
 // O servidor na nuvem não tem idioma configurado: fixa o português para números e datas.
 var portugues = CultureInfo.GetCultureInfo("pt-BR");
@@ -43,6 +44,18 @@ builder.Services.ConfigureApplicationCookie(o =>
     o.SlidingExpiration = true;
     o.LoginPath = "/Identity/Account/Login";
     o.AccessDeniedPath = "/Identity/Account/AccessDenied";
+    o.Events.OnValidatePrincipal = async contexto =>
+    {
+        var usuarios = contexto.HttpContext.RequestServices.GetRequiredService<UserManager<IdentityUser>>();
+        var usuario = await usuarios.GetUserAsync(contexto.Principal!);
+        if (usuario == null || await usuarios.IsLockedOutAsync(usuario))
+        {
+            contexto.RejectPrincipal();
+            await contexto.HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+            return;
+        }
+        await SecurityStampValidator.ValidatePrincipalAsync(contexto);
+    };
 });
 
 builder.Services.AddSingleton<SimuladorEstado>();

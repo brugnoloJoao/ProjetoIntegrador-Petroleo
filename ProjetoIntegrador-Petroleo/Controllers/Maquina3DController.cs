@@ -91,7 +91,7 @@ public sealed class Maquina3DController : Controller
     {
         var simulacaoAtiva = _simulador.Ativo;
         var ativos = await _db.Ativos.AsNoTracking()
-            .Where(a => a.Tipo != "Bancada de testes")
+            .Where(a => a.Tipo != "Bancada de testes" && a.Tipo != TiposEquipamento.Outro)
             .Include(a => a.Parametros)
             .OrderBy(a => a.Nome)
             .ToListAsync();

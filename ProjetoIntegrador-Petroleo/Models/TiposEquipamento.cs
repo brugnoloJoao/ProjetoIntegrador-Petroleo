@@ -3,7 +3,7 @@ using System.Text;
 
 namespace ProjetoIntegrador_Petroleo.Models;
 
-// Tipos que possuem modelo 3D próprio. O campo Ativo.Tipo continua sendo texto livre.
+// Tipos disponíveis no cadastro. Outro não possui representação nas telas 3D.
 public static class TiposEquipamento
 {
     public const string BombaCentrifuga = "Bomba centrífuga";
@@ -13,10 +13,11 @@ public static class TiposEquipamento
     public const string ColunaDestilacao = "Coluna de destilação";
     public const string Tanque = "Tanque";
     public const string UnidadeBombeio = "Unidade de bombeio";
+    public const string Outro = "Outro";
 
     public static readonly string[] Todos =
     [
-        BombaCentrifuga, Compressor, Forno, TrocadorCalor, ColunaDestilacao, Tanque, UnidadeBombeio
+        BombaCentrifuga, Compressor, Forno, TrocadorCalor, ColunaDestilacao, Tanque, UnidadeBombeio, Outro
     ];
 
     // Compara tipos sem diferenciar maiúsculas, acentos e espaços nas pontas.

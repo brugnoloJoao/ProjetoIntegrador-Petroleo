@@ -174,7 +174,7 @@ public class ParametrosController : Controller
             ModelState.AddModelError(nameof(parametro.AtivoId), "Selecione um ativo válido.");
         }
 
-        // Nome e unidade só os da lista.
+        // A unidade vem do catálogo, independentemente do valor enviado pelo formulário.
         var opcao = CatalogoParametros.Buscar(parametro.Nome);
         if (opcao is null)
         {
@@ -184,9 +184,8 @@ public class ParametrosController : Controller
         else
         {
             parametro.Nome = opcao.Nome;
-            if (!string.IsNullOrWhiteSpace(parametro.Unidade)
-                && !CatalogoParametros.Unidades[opcao.Grandeza].Contains(parametro.Unidade))
-                ModelState.AddModelError(nameof(parametro.Unidade), "Escolha uma unidade que combine com o parâmetro.");
+            parametro.Unidade = opcao.Unidade;
+            ModelState.Remove(nameof(parametro.Unidade));
         }
 
         if (!parametro.LimitesAtivos)

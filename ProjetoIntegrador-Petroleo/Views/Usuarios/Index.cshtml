@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Usuários";
     var usuarios = Model.ToList();
+    var usuarioAtual = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
 }
 
 <section class="page-heading">
@@ -16,6 +17,10 @@
 @if (TempData["Sucesso"] != null)
 {
     <div class="alert alert-success">@TempData["Sucesso"]</div>
+}
+@if (TempData["Erro"] != null)
+{
+    <div class="alert alert-danger" role="alert">@TempData["Erro"]</div>
 }
 
 <section class="card">
@@ -57,6 +62,17 @@
                             </td>
                             <td class="text-end">
                                 <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@usuario.Id">Editar</a>
+                                @if (usuario.Id != usuarioAtual)
+                                {
+                                    <form asp-action="AlterarSituacao" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@usuario.Id" />
+                                        <input type="hidden" name="ativo" value="@((!usuario.Ativo).ToString().ToLowerInvariant())" />
+                                        <button type="submit" class="btn btn-sm @(usuario.Ativo ? "btn-outline-danger" : "btn-outline-success")"
+                                                aria-label="@(usuario.Ativo ? "Desativar" : "Ativar") @usuario.Email">
+                                            @(usuario.Ativo ? "Desativar" : "Ativar")
+                                        </button>
+                                    </form>
+                                }
                             </td>
                         </tr>
                     }

@@ -140,7 +140,7 @@ export function iniciarAlarme({ urlResumo, urlOcorrencias, urlAlerta, usuario, m
     }
 
     const acoes = criar('div', 'ps-alarme-acoes');
-    const ver = criar('a', 'btn btn-sm btn-primary', 'Ver ocorrências');
+    const ver = criar('a', 'btn btn-sm btn-primary', 'Ver linha do tempo');
     ver.href = `${urlOcorrencias}?dias=1${maquinas.length === 1 ? `&ativoId=${maquinas[0].id}` : ''}`;
     ver.addEventListener('click', marcarComoVistos);
     const entendi = criar('button', 'btn btn-sm btn-outline-secondary', 'Entendi');

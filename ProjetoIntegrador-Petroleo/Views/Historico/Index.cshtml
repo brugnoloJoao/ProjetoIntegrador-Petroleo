@@ -1,6 +1,6 @@
 @model ProjetoIntegrador_Petroleo.ViewModels.HistoricoVM
 @{
-    ViewData["Title"] = "Histórico";
+    ViewData["Title"] = "Histórico de leituras";
     var fusoUsuario = TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo");
     var deLocal = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(Model.De, DateTimeKind.Utc), fusoUsuario);
     var ateLocal = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(Model.Ate, DateTimeKind.Utc), fusoUsuario);

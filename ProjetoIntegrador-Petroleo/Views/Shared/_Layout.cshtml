@@ -59,11 +59,7 @@
                         <a class="sidebar-link @(currentController == "Parametros" ? "active" : "")" asp-controller="Parametros" asp-action="Index"><span class="sidebar-icon">⌁</span>Parâmetros</a>
                     }
                     <a class="sidebar-link @(currentController == "Alertas" ? "active" : "")" asp-controller="Alertas" asp-action="Index" data-menu-alertas data-usuario="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value" data-url-alerta="@Url.Action("Detalhes", "Alertas")" data-url-resumo="@Url.Action("Resumo", "Alertas")" data-url-ocorrencias="@Url.Action("Index", "Ocorrencias")"><span class="sidebar-icon">◉</span>Alertas</a>
-                    <a class="sidebar-link @(currentController == "Historico" ? "active" : "")" asp-controller="Historico" asp-action="Index"><span class="sidebar-icon">◷</span>Histórico</a>
-                    @if (User.IsInRole("Operador") || User.IsInRole("Engenheiro") || User.IsInRole("Gestor"))
-                    {
-                        <a class="sidebar-link @(currentController == "Ocorrencias" ? "active" : "")" asp-controller="Ocorrencias" asp-action="Index"><span class="sidebar-icon">≡</span>Ocorrências</a>
-                    }
+                    <a class="sidebar-link @(currentController == "Historico" ? "active" : "")" asp-controller="Historico" asp-action="Index"><span class="sidebar-icon">◷</span>Histórico de leituras</a>
                     <a class="sidebar-link @(currentController == "OrdemServico" ? "active" : "")" asp-controller="OrdemServico" asp-action="Index"><span class="sidebar-icon">▤</span>Ordens de serviço</a>
                     @if (User.IsInRole("Operador") || User.IsInRole("Engenheiro") || User.IsInRole("Gestor"))
                     {
