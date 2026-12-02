@@ -77,14 +77,12 @@
 
     @if (alerta.Status != StatusAlerta.Normalizado)
     {
-        <p class="alert-note">Você pode abrir uma OS ou forçar a normalização do alerta com reconhecimento automático.</p>
+        <p class="alert-note">@(Model.Ordem != null
+            ? "Este alerta já tem uma OS vinculada. Normalizar o alerta mantém a OS no status atual e não retira o equipamento de manutenção."
+            : "Você pode abrir uma OS ou forçar a normalização do alerta com reconhecimento automático.")</p>
     }
 
     <div class="alert-actions">
-        @if (alerta.Status != StatusAlerta.Normalizado && (User.IsInRole("Operador") || User.IsInRole("Engenheiro") || User.IsInRole("Gestor")))
-        {
-            <button type="button" class="btn btn-outline-primary" data-normalizar-alerta="@alerta.Id">Normalizar sem OS</button>
-        }
         @if (Model.Ordem == null)
         {
             <a class="btn btn-primary" asp-controller="OrdemServico" asp-action="Create" asp-route-alertaId="@alerta.Id">Abrir ordem de serviço</a>
@@ -96,6 +94,11 @@
         else
         {
             <span class="alert-note">Já há uma OS para este caso.</span>
+        }
+        @if (alerta.Status != StatusAlerta.Normalizado && (User.IsInRole("Operador") || User.IsInRole("Engenheiro") || User.IsInRole("Gestor")))
+        {
+            <button type="button" class="btn btn-outline-primary" data-normalizar-alerta="@alerta.Id"
+                    data-normalizar-tem-os="@(Model.Ordem != null ? "true" : "false")">@(Model.Ordem != null ? "Normalizar alerta" : "Normalizar sem OS")</button>
         }
         @if (alerta.ReconhecidoEm == null && (User.IsInRole("Operador") || User.IsInRole("Engenheiro")))
         {

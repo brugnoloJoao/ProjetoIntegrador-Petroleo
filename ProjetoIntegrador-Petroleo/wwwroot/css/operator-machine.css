@@ -194,7 +194,7 @@ body.ps-sala .operator-machine-page .op-twin-stage, body.ps-sala .operator-machi
 
 /* Conserto pela ordem de serviço */
 .operator-machine-page .op-repair-note { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; padding:9px 12px; border:1px solid rgb(245 166 35 / 42%); border-radius:5px; background:rgb(245 166 35 / 9%); color:#f7c875; font-size:12px; }
-.operator-machine-page .op-repair-note a { color:#ffd999; font-weight:700; }
+.operator-machine-page .op-repair-note a:not(.btn) { color:#ffd999; font-weight:700; }
 .operator-machine-page .op-twin-fault a { color:var(--op-amber); font-size:11px; font-weight:700; }
 
 /* Aviso ao forçar falha */

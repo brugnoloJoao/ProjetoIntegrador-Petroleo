@@ -62,7 +62,7 @@
         <p class="section-kicker">
             @(encerrado
                 ? "Este alerta já está normalizado. A observação fica registrada no histórico."
-                : "Reconhecer avisa a equipe de que alguém está cuidando e tira o alerta das notificações. A máquina só volta ao normal quando a ordem de serviço for encerrada.")
+                : "Reconhecer avisa a equipe de que alguém está cuidando e tira o alerta das notificações. Isso não normaliza o alerta nem desliga a falha forçada da simulação. Para isso, use Normalizar sem OS ou siga o atendimento pela ordem de serviço.")
         </p>
 
         <form asp-action="Reconhecer" method="post">

@@ -213,6 +213,20 @@ html.ps-entrando::after{position:fixed;inset:0;z-index:3000;pointer-events:none;
 /* Alarme de alerta crítico */
 .ps-alarme{position:fixed;right:20px;bottom:20px;z-index:2000;display:flex;flex-direction:column;gap:9px;width:min(360px,calc(100vw - 40px));padding:16px;border:2px solid #85464d;border-radius:14px;background:#1d171c;color:#f2f3f5;box-shadow:0 18px 45px rgba(0,0,0,.5);animation:ps-chega .3s ease both}
 .ps-alarme.is-aberto{border-color:#ef7777;animation:ps-chega .3s ease both,ps-piscar 1.2s ease-in-out .3s infinite}
+/* Confirmação de normalização acompanha o tema escuro da aplicação. */
+#normalizar-alerta{--bs-modal-bg:#171c25;--bs-modal-color:#dbe0e7;--bs-modal-border-color:#364050;--bs-modal-header-border-color:#303744;--bs-modal-footer-border-color:#303744;--bs-modal-border-radius:16px}
+#normalizar-alerta .modal-content{background:#171c25;color:#dbe0e7;border:1px solid #364050;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.45);overflow:hidden}
+#normalizar-alerta .modal-header,#normalizar-alerta .modal-footer{padding:18px 22px;border-color:#303744;background:#1b2029}
+#normalizar-alerta .modal-title{color:#f2f3f5;font-weight:700}
+#normalizar-alerta .modal-body{padding:22px;line-height:1.65;overflow-wrap:anywhere}
+#normalizar-alerta .modal-body p{color:#dbe0e7}
+#normalizar-alerta .modal-body p:last-child{margin-bottom:0}
+#normalizar-alerta .modal-body .text-muted{color:#aab3c0!important}
+#normalizar-alerta .modal-body .text-danger{color:#ff9999!important}
+#normalizar-alerta .btn-close{filter:invert(1) grayscale(100%) brightness(200%);opacity:.8}
+#normalizar-alerta .btn-close:hover{opacity:1}
+#normalizar-alerta .btn:focus-visible,#normalizar-alerta .btn-close:focus-visible{outline:2px solid var(--amber);outline-offset:3px;box-shadow:none}
+@media(max-width:480px){#normalizar-alerta .modal-header,#normalizar-alerta .modal-body,#normalizar-alerta .modal-footer{padding:16px}#normalizar-alerta .modal-footer .btn{flex:1 1 auto;white-space:normal}}
 body:has(#normalizar-alerta.show) .ps-alarme,body:has(#normalizar-alerta.show) .ps-alarme-borda{visibility:hidden}
 .ps-alarme-titulo{color:#ff9fa5;font-size:.95rem}
 .ps-alarme ul{display:grid;gap:7px;margin:0;padding:0;list-style:none}
@@ -246,6 +260,13 @@ tr[data-alert-row].is-novo .alert-link{font-weight:700}
 .alert-note{margin:0 0 10px;color:#c6ced8;font-size:.84rem}
 .alert-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .alert-actions .alert-note{margin:0}
+/* Normalização: mantém o tema também ao pressionar, focar e desabilitar. */
+.btn[data-normalizar-alerta],.btn[data-normalizar-ativo]{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;white-space:nowrap;background:transparent;border:1px solid #735322;color:var(--amber);line-height:1.4}
+.btn[data-normalizar-alerta].btn-sm,.btn[data-normalizar-ativo].btn-sm{min-height:32px;padding:.35rem .65rem;font-size:.8rem}
+.btn[data-normalizar-alerta]:hover,.btn[data-normalizar-ativo]:hover{background:#302719;border-color:var(--amber);color:var(--amber)}
+.btn[data-normalizar-alerta]:active,.btn[data-normalizar-ativo]:active{background:#45351d;border-color:var(--amber);color:#ffd080}
+.btn[data-normalizar-alerta]:focus-visible,.btn[data-normalizar-ativo]:focus-visible{background:#302719;color:var(--amber);outline:2px solid var(--amber);outline-offset:3px;box-shadow:none}
+.btn[data-normalizar-alerta]:disabled,.btn[data-normalizar-ativo]:disabled{background:transparent;border-color:#735322;color:var(--amber);opacity:.55}
 .ps-alarme li a{display:flex;flex-direction:column;color:inherit;text-decoration:none}
 .ps-alarme li a:hover b{color:#ffd080;text-decoration:underline}
 

@@ -404,9 +404,9 @@ export default function Maquina3D({
         )}
         {alertasAbertos > 0 && (
           <span className="op-repair-note" role="status">
-            ⚠ {alertasAbertos === 1 ? '1 alerta em aberto' : `${alertasAbertos} alertas em aberto`}. Abra uma OS ou normalize com reconhecimento automático.
-            <button type="button" className="btn btn-outline-primary" data-normalizar-ativo={ativo?.id}>Normalizar sem OS</button>
-            {conserto && <a href={conserto.href}>{conserto.texto} →</a>}
+            ⚠ {alertasAbertos === 1 ? '1 alerta em aberto' : `${alertasAbertos} alertas em aberto`}. {conserto?.temOs ? 'Já existe uma OS. Normalizar os alertas não encerra essa ordem.' : 'Abra uma OS ou normalize com reconhecimento automático.'}
+            {conserto && <a className="btn btn-primary" href={conserto.href}>{conserto.texto} →</a>}
+            <button type="button" className="btn btn-outline-primary" data-normalizar-ativo={ativo?.id} data-normalizar-tem-os={conserto?.temOs ? 'true' : 'false'}>{conserto?.temOs ? 'Normalizar alertas' : 'Normalizar sem OS'}</button>
           </span>
         )}
         {erroControle && <span className="op-control-error" role="alert">{erroControle}</span>}

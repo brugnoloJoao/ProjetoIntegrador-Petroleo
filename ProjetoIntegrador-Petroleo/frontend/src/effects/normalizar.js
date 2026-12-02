@@ -10,6 +10,11 @@ if (modal) {
     if (!botao || ocupado) return;
     event.preventDefault();
     origem = botao;
+    const temOs = botao.dataset.normalizarTemOs === 'true';
+    modal.querySelector('#normalizar-titulo').textContent = temOs ? 'Normalizar alerta com OS vinculada' : 'Normalizar sem OS';
+    modal.querySelector('[data-normalizar-aviso-os]').textContent = temOs
+      ? 'Já existe uma OS vinculada. Ela continuará no status atual: normalizar não encerra nem cancela a OS e não retira o equipamento de manutenção.'
+      : 'Se houver uma OS vinculada, ela continuará no status atual. Normalizar não encerra nem cancela a OS e não retira o equipamento de manutenção.';
     alvo = botao.dataset.normalizarAlerta
       ? { id: botao.dataset.normalizarAlerta } : { ativoId: botao.dataset.normalizarAtivo };
     modal.querySelector('[data-normalizar-descricao]').textContent = alvo.id

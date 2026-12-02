@@ -348,7 +348,7 @@ if (container) {
           onForcarFalha={forcarFalha}
           alertasAbertos={dados.alertasAbertos || 0}
           conserto={dados.ordemAberta
-            ? { href: `${urls.ordem}/${dados.ordemAberta.id}`, texto: `Ver OS #${dados.ordemAberta.id} · ${dados.ordemAberta.status}` }
+            ? { temOs: true, href: `${urls.ordem}/${dados.ordemAberta.id}`, texto: `Ver OS #${dados.ordemAberta.id} · ${dados.ordemAberta.status}` }
             : dados.sugestao
               ? { href: `${urls.novaOs}?alertaId=${dados.sugestao.alertaId}`, texto: 'Abrir ordem de serviço' }
               : null}

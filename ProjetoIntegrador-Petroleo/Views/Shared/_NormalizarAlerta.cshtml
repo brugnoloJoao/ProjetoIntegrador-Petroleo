@@ -10,7 +10,9 @@
                 </div>
                 <div class="modal-body">
                     <p data-normalizar-descricao></p>
+                    <p class="alert alert-warning" data-normalizar-aviso-os>Se houver uma OS vinculada, ela continuará no status atual. Normalizar não encerra nem cancela a OS e não retira o equipamento de manutenção.</p>
                     <p>O reconhecimento será registrado automaticamente em seu nome (@User.Identity?.Name). Nenhuma OS será criada ou encerrada.</p>
+                    <p>Na simulação, a falha forçada deste equipamento será desligada e a cadência voltará ao padrão. A simulação continuará ativa.</p>
                     <p class="text-muted">Leituras reais não são alteradas. Se o sensor continuar fora do limite, um novo alerta poderá aparecer.</p>
                     <p class="text-danger" role="alert" data-normalizar-erro hidden></p>
                 </div>
