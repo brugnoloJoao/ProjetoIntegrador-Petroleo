@@ -37,7 +37,7 @@ public sealed class FirestoreTests : IDisposable
         var leituras = await _db.Leituras.Include(l => l.Parametro).OrderBy(l => l.Id).ToListAsync();
         Assert.Equal(new[] { 30.125, 0.017 }, leituras.Select(l => l.Valor));
         Assert.All(leituras, l => { Assert.False(l.Simulada); Assert.Equal(_hora, l.DataHora); Assert.False(l.Parametro!.LimitesAtivos); });
-        Assert.Equal("Bancada ESP32", (await _db.Ativos.SingleAsync()).Nome);
+        Assert.Equal("Bancada ARDUINO NANO", (await _db.Ativos.SingleAsync()).Nome);
         Assert.Empty(await _db.Alertas.ToListAsync());
     }
 
