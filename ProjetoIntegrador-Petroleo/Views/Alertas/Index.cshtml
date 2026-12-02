@@ -81,7 +81,7 @@ else
                         </td>
 
                         <td>
-                            @if (a.ReconhecidoEm == null && (User.IsInRole("Operador") || User.IsInRole("Engenheiro")))
+                            @if (a.ReconhecidoEm == null && (User.IsInRole("Operador") || User.IsInRole("Engenheiro") || User.IsInRole("Gestor")))
                             {
                                 <a class="btn btn-sm btn-primary" asp-action="Reconhecer" asp-route-id="@a.Id">
                                     Reconhecer

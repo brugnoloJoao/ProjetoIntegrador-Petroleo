@@ -100,7 +100,7 @@
             <button type="button" class="btn btn-outline-primary" data-normalizar-alerta="@alerta.Id"
                     data-normalizar-tem-os="@(Model.Ordem != null ? "true" : "false")">Encerrar falha simulada</button>
         }
-        @if (alerta.ReconhecidoEm == null && (User.IsInRole("Operador") || User.IsInRole("Engenheiro")))
+        @if (alerta.ReconhecidoEm == null && (User.IsInRole("Operador") || User.IsInRole("Engenheiro") || User.IsInRole("Gestor")))
         {
             <a class="btn btn-outline-primary" asp-action="Reconhecer" asp-route-id="@alerta.Id" asp-route-voltar="detalhes">Reconhecer</a>
         }

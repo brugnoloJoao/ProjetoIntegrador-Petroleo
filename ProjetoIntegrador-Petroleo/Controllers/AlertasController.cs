@@ -131,7 +131,7 @@ public class AlertasController : Controller
     }
 
     [HttpGet]
-    [Authorize(Roles = "Operador,Engenheiro")]
+    [Authorize(Roles = "Operador,Engenheiro,Gestor")]
     public async Task<IActionResult> Reconhecer(int id, string? voltar)
     {
         var alerta = await CarregarAsync(id);
@@ -148,7 +148,7 @@ public class AlertasController : Controller
 
 
     [HttpPost, ValidateAntiForgeryToken]
-    [Authorize(Roles = "Operador,Engenheiro")]
+    [Authorize(Roles = "Operador,Engenheiro,Gestor")]
     public async Task<IActionResult> Reconhecer(int id, string observacao, string? voltar)
     {
         var alerta = await CarregarAsync(id);
