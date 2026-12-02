@@ -13,7 +13,7 @@ public static class CadastroBancada
         var ativo = ativos.SingleOrDefault();
         if (ativo is null)
         {
-            ativo = new Ativo { Nome = "Bancada ESP32", Tag = config.TagAtivo, Tipo = "Bancada de testes", Status = StatusAtivo.Operando };
+            ativo = new Ativo { Nome = "Bancada ARDUINO NANO", Tag = config.TagAtivo, Tipo = "Outro", Status = StatusAtivo.Operando };
             db.Ativos.Add(ativo);
         }
         foreach (var (nome, unidade) in new[] { ("Temperatura", "°C"), ("Corrente elétrica", "A") })
