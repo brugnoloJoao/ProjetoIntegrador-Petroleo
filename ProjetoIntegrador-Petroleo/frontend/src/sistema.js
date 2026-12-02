@@ -1,4 +1,5 @@
 // Comportamentos comuns às telas de quem está autenticado.
+import './effects/normalizar.js';
 import { contarDaPagina } from './effects/contagem.js';
 import { iniciarAlarme } from './effects/alarme.js';
 import { prepararCartoes } from './effects/cartoes.js';

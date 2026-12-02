@@ -131,6 +131,12 @@ export function iniciarAlarme({ urlResumo, urlOcorrencias, urlAlerta, usuario, m
       espera.dataset.espera = maquina.desde;
       link.appendChild(espera);
       item.appendChild(link);
+      if (document.getElementById('normalizar-alerta')) {
+        const normalizar = criar('button', 'btn btn-sm btn-outline-primary', 'Normalizar sem OS');
+        normalizar.type = 'button';
+        normalizar.dataset.normalizarAtivo = maquina.id;
+        item.appendChild(normalizar);
+      }
       lista.appendChild(item);
     }
     const partes = [titulo, lista];

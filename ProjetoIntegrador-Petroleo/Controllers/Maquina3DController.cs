@@ -77,7 +77,7 @@ public sealed class Maquina3DController : Controller
         else if (!falhaSimulada && atual.FalhaSimulada
             && await _db.Alertas.AnyAsync(a => a.Parametro!.AtivoId == ativoId && a.Status != StatusAlerta.Normalizado))
         {
-            return BadRequest(new { mensagem = "A falha só termina quando a ordem de serviço for encerrada." });
+            return BadRequest(new { mensagem = "Use Normalizar sem OS ou encerre a ordem de serviço para terminar a falha." });
         }
 
         var estado = _controles.Atualizar(ativoId, Math.Round(cadencia, 1), falhaSimulada);

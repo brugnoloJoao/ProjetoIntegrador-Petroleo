@@ -404,7 +404,8 @@ export default function Maquina3D({
         )}
         {alertasAbertos > 0 && (
           <span className="op-repair-note" role="status">
-            ⚠ {alertasAbertos === 1 ? '1 alerta em aberto' : `${alertasAbertos} alertas em aberto`}. A máquina só volta ao normal quando a ordem de serviço for encerrada.
+            ⚠ {alertasAbertos === 1 ? '1 alerta em aberto' : `${alertasAbertos} alertas em aberto`}. Abra uma OS ou normalize com reconhecimento automático.
+            <button type="button" className="btn btn-outline-primary" data-normalizar-ativo={ativo?.id}>Normalizar sem OS</button>
             {conserto && <a href={conserto.href}>{conserto.texto} →</a>}
           </span>
         )}

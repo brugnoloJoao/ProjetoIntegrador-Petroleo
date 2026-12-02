@@ -146,7 +146,7 @@
     {
         StatusOrdem.Aberta => "Bloqueado: falta o gestor aprovar a OS.",
         StatusOrdem.Aprovada when podeIniciar => "Bloqueado: inicie a manutenção para liberar as etapas.",
-        StatusOrdem.Aprovada => "Bloqueado: falta o engenheiro iniciar a manutenção.",
+        StatusOrdem.Aprovada => "Aguardando o engenheiro iniciar a manutenção. A OS já foi aprovada, mas o checklist só será liberado quando estiver em andamento.",
         StatusOrdem.EmAndamento when executa => "Clique em cada etapa conforme for concluída.",
         StatusOrdem.EmAndamento => "Somente leitura: quem marca é o operador responsável ou o engenheiro.",
         StatusOrdem.Encerrada => "OS encerrada. O checklist ficou registrado.",
@@ -157,7 +157,14 @@
             <div>
                 <p class="eyebrow">EXECUÇÃO</p>
                 <h2>Checklist <span class="os-suggestion-count">@Model.Itens.Count(i => i.Concluido)/@Model.Itens.Count</span></h2>
-                <p class="section-kicker">@situacao</p>
+                @if (Model.Status == StatusOrdem.Aprovada && !podeIniciar)
+                {
+                    <p class="alert alert-warning mb-0" role="status">@situacao</p>
+                }
+                else
+                {
+                    <p class="section-kicker">@situacao</p>
+                }
             </div>
             @if (podeIniciar)
             {

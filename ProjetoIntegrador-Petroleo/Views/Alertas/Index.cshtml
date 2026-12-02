@@ -95,6 +95,10 @@ else
                                 </small>
                             }
 
+                            @if (a.Status != StatusAlerta.Normalizado && (User.IsInRole("Operador") || User.IsInRole("Engenheiro") || User.IsInRole("Gestor")))
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-normalizar-alerta="@a.Id">Normalizar sem OS</button>
+                            }
                             @if (User.IsInRole("Engenheiro"))
                             {
                                 <a class="btn btn-sm btn-outline-secondary"
@@ -115,6 +119,8 @@ else
 @section Scripts {
     <script type="module" src="~/dist/filters.js" asp-append-version="true"></script>
     <script>
-        setTimeout(() => location.reload(), 30000);
+        setInterval(() => {
+            if (!document.querySelector('#normalizar-alerta.show')) location.reload();
+        }, 30000);
     </script> @* atualiza a cada 30s *@
 }

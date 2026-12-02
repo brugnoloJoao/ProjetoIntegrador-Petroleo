@@ -213,6 +213,7 @@ html.ps-entrando::after{position:fixed;inset:0;z-index:3000;pointer-events:none;
 /* Alarme de alerta crítico */
 .ps-alarme{position:fixed;right:20px;bottom:20px;z-index:2000;display:flex;flex-direction:column;gap:9px;width:min(360px,calc(100vw - 40px));padding:16px;border:2px solid #85464d;border-radius:14px;background:#1d171c;color:#f2f3f5;box-shadow:0 18px 45px rgba(0,0,0,.5);animation:ps-chega .3s ease both}
 .ps-alarme.is-aberto{border-color:#ef7777;animation:ps-chega .3s ease both,ps-piscar 1.2s ease-in-out .3s infinite}
+body:has(#normalizar-alerta.show) .ps-alarme,body:has(#normalizar-alerta.show) .ps-alarme-borda{visibility:hidden}
 .ps-alarme-titulo{color:#ff9fa5;font-size:.95rem}
 .ps-alarme ul{display:grid;gap:7px;margin:0;padding:0;list-style:none}
 .ps-alarme li{display:flex;flex-direction:column;font-size:.8rem}

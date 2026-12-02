@@ -77,10 +77,14 @@
 
     @if (alerta.Status != StatusAlerta.Normalizado)
     {
-        <p class="alert-note">⚠ A máquina só volta ao normal quando a ordem de serviço deste alerta for encerrada.</p>
+        <p class="alert-note">Você pode abrir uma OS ou forçar a normalização do alerta com reconhecimento automático.</p>
     }
 
     <div class="alert-actions">
+        @if (alerta.Status != StatusAlerta.Normalizado && (User.IsInRole("Operador") || User.IsInRole("Engenheiro") || User.IsInRole("Gestor")))
+        {
+            <button type="button" class="btn btn-outline-primary" data-normalizar-alerta="@alerta.Id">Normalizar sem OS</button>
+        }
         @if (Model.Ordem == null)
         {
             <a class="btn btn-primary" asp-controller="OrdemServico" asp-action="Create" asp-route-alertaId="@alerta.Id">Abrir ordem de serviço</a>

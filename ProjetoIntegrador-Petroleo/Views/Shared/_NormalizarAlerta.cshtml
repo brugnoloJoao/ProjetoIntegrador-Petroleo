@@ -1,0 +1,24 @@
+@if (User.IsInRole("Operador") || User.IsInRole("Engenheiro") || User.IsInRole("Gestor"))
+{
+    <div class="modal fade" id="normalizar-alerta" tabindex="-1" aria-labelledby="normalizar-titulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+            <form action="@Url.Action("Normalizar", "Alertas")" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="normalizar-titulo">Normalizar sem OS</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <p data-normalizar-descricao></p>
+                    <p>O reconhecimento será registrado automaticamente em seu nome (@User.Identity?.Name). Nenhuma OS será criada ou encerrada.</p>
+                    <p class="text-muted">Leituras reais não são alteradas. Se o sensor continuar fora do limite, um novo alerta poderá aparecer.</p>
+                    <p class="text-danger" role="alert" data-normalizar-erro hidden></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Normalizar e reconhecer</button>
+                </div>
+            </form>
+        </div></div>
+    </div>
+}

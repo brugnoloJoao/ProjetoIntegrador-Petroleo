@@ -187,6 +187,53 @@ public class AlertasController : Controller
         return Voltar(id, voltar);
     }
 
+    [HttpPost, ValidateAntiForgeryToken]
+    [Authorize(Roles = "Operador,Engenheiro,Gestor")]
+    public async Task<IActionResult> Normalizar(int? id, int? ativoId,
+        [FromServices] Maquina3DControleEstado controles)
+    {
+        if ((id.HasValue == ativoId.HasValue) || id <= 0 || ativoId <= 0)
+            return BadRequest(new { mensagem = "Informe um alerta ou equipamento válido." });
+        var usuario = User.Identity?.Name
+            ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (string.IsNullOrWhiteSpace(usuario)) return Unauthorized();
+
+        // Aguarda o ciclo de coleta para que ele não restaure a falha durante a confirmação.
+        await _simulador.Trava.WaitAsync();
+        try
+        {
+            var consulta = _db.Alertas.Include(a => a.Parametro)
+                .Where(a => id.HasValue ? a.Id == id : a.Parametro!.AtivoId == ativoId);
+            var alertas = await consulta.ToListAsync();
+            if (id.HasValue && alertas.Count == 0) return NotFound();
+            if (ativoId.HasValue && !await _db.Ativos.AnyAsync(a => a.Id == ativoId)) return NotFound();
+            if (id.HasValue && alertas[0].Status == StatusAlerta.Normalizado)
+                return Ok(new { mensagem = "Este alerta já está normalizado." });
+
+            var equipamentoId = ativoId ?? alertas[0].Parametro!.AtivoId;
+            var agora = DateTime.UtcNow;
+            foreach (var alerta in alertas.Where(a => a.Status != StatusAlerta.Normalizado))
+            {
+                alerta.Status = StatusAlerta.Normalizado;
+                alerta.ReconhecidoPorId = usuario;
+                alerta.ReconhecidoEm = agora;
+                var registro = "Normalização forçada sem abertura de OS.";
+                alerta.Observacao = string.IsNullOrWhiteSpace(alerta.Observacao)
+                    ? registro : $"{registro} {alerta.Observacao}";
+                if (alerta.Observacao.Length > 500) alerta.Observacao = alerta.Observacao[..500];
+            }
+            await _db.SaveChangesAsync();
+            // Desliga a fonte da falha forçada; outros alertas continuam em aberto.
+            controles.Atualizar(equipamentoId, Maquina3DControleEstado.CadenciaNominal, false);
+            return Ok(new { mensagem = "Alerta normalizado e reconhecido por você." });
+        }
+        catch (DbUpdateException)
+        {
+            return StatusCode(500, new { mensagem = "Não foi possível normalizar. Tente novamente." });
+        }
+        finally { _simulador.Trava.Release(); }
+    }
+
     // Volta para a tela de onde o reconhecimento foi pedido.
     private IActionResult Voltar(int id, string? voltar) => voltar == "detalhes"
         ? RedirectToAction(nameof(Detalhes), new { id })
