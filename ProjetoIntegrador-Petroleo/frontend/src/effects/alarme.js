@@ -132,7 +132,7 @@ export function iniciarAlarme({ urlResumo, urlOcorrencias, urlAlerta, usuario, m
       link.appendChild(espera);
       item.appendChild(link);
       if (document.getElementById('normalizar-alerta')) {
-        const normalizar = criar('button', 'btn btn-sm btn-outline-primary', 'Normalizar sem OS');
+        const normalizar = criar('button', 'btn btn-sm btn-outline-primary', 'Encerrar falha simulada');
         normalizar.type = 'button';
         normalizar.dataset.normalizarAtivo = maquina.id;
         item.appendChild(normalizar);

@@ -97,7 +97,7 @@ else
 
                             @if (a.Status != StatusAlerta.Normalizado && (User.IsInRole("Operador") || User.IsInRole("Engenheiro") || User.IsInRole("Gestor")))
                             {
-                                <button type="button" class="btn btn-sm btn-outline-primary" data-normalizar-alerta="@a.Id">Normalizar sem OS</button>
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-normalizar-alerta="@a.Id">Encerrar falha simulada</button>
                             }
                             @if (User.IsInRole("Engenheiro"))
                             {

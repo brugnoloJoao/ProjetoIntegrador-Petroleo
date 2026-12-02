@@ -11,15 +11,15 @@ if (modal) {
     event.preventDefault();
     origem = botao;
     const temOs = botao.dataset.normalizarTemOs === 'true';
-    modal.querySelector('#normalizar-titulo').textContent = temOs ? 'Normalizar alerta com OS vinculada' : 'Normalizar sem OS';
+    modal.querySelector('#normalizar-titulo').textContent = 'Encerrar falha simulada';
     modal.querySelector('[data-normalizar-aviso-os]').textContent = temOs
-      ? 'Já existe uma OS vinculada. Ela continuará no status atual: normalizar não encerra nem cancela a OS e não retira o equipamento de manutenção.'
-      : 'Se houver uma OS vinculada, ela continuará no status atual. Normalizar não encerra nem cancela a OS e não retira o equipamento de manutenção.';
+      ? 'Já existe uma OS vinculada. Ela continuará no status atual: encerrar a falha simulada não encerra nem cancela a OS e não retira o equipamento de manutenção.'
+      : 'Se houver uma OS vinculada, ela continuará no status atual. Encerrar a falha simulada não encerra nem cancela a OS e não retira o equipamento de manutenção.';
     alvo = botao.dataset.normalizarAlerta
       ? { id: botao.dataset.normalizarAlerta } : { ativoId: botao.dataset.normalizarAtivo };
     modal.querySelector('[data-normalizar-descricao]').textContent = alvo.id
-      ? `Deseja forçar o alerta #${alvo.id} para Normalizado?`
-      : 'Deseja forçar todos os alertas em aberto deste equipamento para Normalizado e desligar a falha forçada?';
+      ? `Deseja encerrar a falha simulada deste equipamento e marcar o alerta #${alvo.id} como Normalizado?`
+      : 'Deseja encerrar a falha simulada e marcar todos os alertas em aberto deste equipamento como Normalizado?';
     erro.hidden = true;
     window.bootstrap.Modal.getOrCreateInstance(modal).show(botao);
   });

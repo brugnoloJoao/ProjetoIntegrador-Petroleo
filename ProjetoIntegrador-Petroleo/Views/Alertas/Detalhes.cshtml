@@ -78,8 +78,8 @@
     @if (alerta.Status != StatusAlerta.Normalizado)
     {
         <p class="alert-note">@(Model.Ordem != null
-            ? "Este alerta já tem uma OS vinculada. Normalizar o alerta mantém a OS no status atual e não retira o equipamento de manutenção."
-            : "Você pode abrir uma OS ou forçar a normalização do alerta com reconhecimento automático.")</p>
+            ? "Este alerta já tem uma OS vinculada. Encerrar a falha simulada mantém a OS no status atual e não retira o equipamento de manutenção."
+            : "Você pode abrir uma OS ou encerrar a falha simulada com reconhecimento automático do alerta.")</p>
     }
 
     <div class="alert-actions">
@@ -98,7 +98,7 @@
         @if (alerta.Status != StatusAlerta.Normalizado && (User.IsInRole("Operador") || User.IsInRole("Engenheiro") || User.IsInRole("Gestor")))
         {
             <button type="button" class="btn btn-outline-primary" data-normalizar-alerta="@alerta.Id"
-                    data-normalizar-tem-os="@(Model.Ordem != null ? "true" : "false")">@(Model.Ordem != null ? "Normalizar alerta" : "Normalizar sem OS")</button>
+                    data-normalizar-tem-os="@(Model.Ordem != null ? "true" : "false")">Encerrar falha simulada</button>
         }
         @if (alerta.ReconhecidoEm == null && (User.IsInRole("Operador") || User.IsInRole("Engenheiro")))
         {
